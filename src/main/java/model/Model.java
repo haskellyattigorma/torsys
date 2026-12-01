@@ -139,6 +139,10 @@ public class Model implements ModelController {
         return copy;
     }
 
+    public int getScore() {
+        return score;
+    }
+
     public boolean isGameOver() {
         return gameOver;
     }
