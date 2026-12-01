@@ -1,12 +1,18 @@
 package model;
 import view.Palette;
+import view.View;
 
 public class Model implements ModelController {
     private Polymino polymino;
     private Palette world[][];
     private boolean gameOver = false;
+    private View view;
+    private int n, m;
+    private int score = 0;
 
-    public Model(int n, int m) {
+    public Model(int n, int m, View view) {
+        this.n = n;
+        this.m = m;
         this.world = new Palette[n][m];
         for (int i = 0; i < n; i++) {
             for (int j = 0; j < m - 1; j++) {
@@ -27,6 +33,8 @@ public class Model implements ModelController {
             m / 2 - newPolymino.getSize() / 2,
             1
         );
+
+        render();
     }
 
     @Override
@@ -39,6 +47,8 @@ public class Model implements ModelController {
             
         if (!checkCollision(nextPolymino))
             polymino = nextPolymino;
+
+        render();
     }
 
     @Override
@@ -50,11 +60,36 @@ public class Model implements ModelController {
             bake(polymino);
             spawnPolymino();
         }
+
+        render();
     }
 
     @Override
     public void checkLayer() {
+        for (int i = n - 2; i >= 1; i--) {
+            boolean full = true;
 
+            for (int j = 1; j < m - 1; j++) {
+                if (world[i][j] == Palette.VOID) {
+                    full = false;
+                    break;
+                }
+            }
+
+            if (full) {
+                for (int k = i; k > 1; k--) {
+                    world[k] = world[k - 1].clone();
+                }
+
+                world[1] = new Palette[m];
+
+                for (int j = 0; j < m; j++) {
+                    world[1][j] = Palette.VOID;
+                }
+
+                break;
+            }
+        }
     }
 
     private boolean checkCollision(Polymino newPolymino) {
@@ -114,5 +149,22 @@ public class Model implements ModelController {
 
     public int getActiveY() {
         return polymino.getY();
+    }
+
+    private void render() {
+        Palette[][] frame = getWorld();
+
+        for (int i = 0; i < polymino.getSize(); i++) {
+            for (int j = 0; j < polymino.getSize(); j++) {
+                if (polymino.getShape()[i][j] != Palette.VOID) {
+                    int x = polymino.getX() + j;
+                    int y = polymino.getY() + i;
+
+                    frame[y][x] = polymino.getShape()[i][j];
+                }
+            }
+        }
+
+        view.render(frame, score);
     }
 }
