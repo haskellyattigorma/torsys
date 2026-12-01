@@ -1,7 +1,7 @@
 package model;
 
 public interface ModelController {
-    void userTick(Direction direction);
-    void gravityTick();
-    void checkLayer();
+    abstract void userTick(Direction direction);
+    abstract void gravityTick();
+    abstract void checkLayer();
 }
