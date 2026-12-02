@@ -1,6 +1,7 @@
 plugins {
     id("java")
     id("jacoco")
+    id ("org.openjfx.javafxplugin") version "0.1.0"
 }
 
 group = "org.example"
@@ -37,4 +38,9 @@ java {
     toolchain {
         languageVersion.set(JavaLanguageVersion.of(21))
     }
+}
+
+javafx {
+    version = "21.0.13.1"
+    modules = listOf("javafx.controls")
 }
