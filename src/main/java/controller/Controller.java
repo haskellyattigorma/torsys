@@ -70,6 +70,7 @@ public class Controller {
 
     /**
      * Функция меняет частоту срабатывания таймера.
+     * т.е закрывает старую задачу (если она была) и ставит новую
      */
     private void scheduleGravity() {
         cancelGravityTask();
@@ -96,7 +97,8 @@ public class Controller {
     }
 
     /**
-     * Ускоряет таймер на 50 мс за каждые 1000 очков (но не быстрее 100 мс)
+     * Проверяет нужно ли ускорить таймер: на 50 мс за каждые 1000 очков (но не быстрее 100 мс)
+     * Если нужно - ускоряет.
      */
     private void updateSpeedIfNeeded() {
         long targetInterval = Math.max(100, 500 - (model.getScore() / 1000) * 50L);

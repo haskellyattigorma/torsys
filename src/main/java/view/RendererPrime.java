@@ -1,5 +1,7 @@
 package view;
 
+import controller.Controller;
+import java.util.function.Consumer;
 import javafx.application.Application;
 import javafx.scene.Group;
 import javafx.scene.Scene;
@@ -7,8 +9,14 @@ import javafx.scene.canvas.Canvas;
 import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
 import javafx.stage.Stage;
+import model.Direction;
+import model.Model;
 
 public class RendererPrime extends Application implements View {
+
+    private Consumer<Direction> onDirectionInput;
+    private Runnable onPauseInput;
+
     @Override
     public void start(Stage primaryStage) throws Exception {
 
@@ -27,9 +35,39 @@ public class RendererPrime extends Application implements View {
 
         var scene = new Scene(root, 600, 700, Color.WHITESMOKE);
 
+        scene.setOnKeyPressed(event -> {
+            switch (event.getCode()) {
+                case LEFT, A    ->      ncDirection(Direction.LEFT);
+                case UP, W      ->      ncDirection(Direction.UP);
+                case RIGHT, D   ->      ncDirection(Direction.RIGHT);
+                case DOWN, S    ->      ncDirection(Direction.DOWN);
+                case ESCAPE     -> {
+                    if (onPauseInput != null) onPauseInput.run();
+                }
+                default -> {}
+            }
+        });
+
+        Model model = new Model(22, 12, this);
+        Controller controller = new Controller(model);
+
+        onDirectionInput = controller::handleInput;
+        onPauseInput = controller::togglePause;
+
         primaryStage.setTitle("torsys");
         primaryStage.setScene(scene);
         primaryStage.show();
+
+        // без утечек
+        primaryStage.setOnCloseRequest(event -> controller.close());
+
+        controller.start();
+    }
+
+    private void ncDirection(Direction direction) {
+        if (onDirectionInput != null) {
+            onDirectionInput.accept(direction);
+        }
     }
 
     void renderWrap(GraphicsContext gc, Palette[][] grid, int score) {

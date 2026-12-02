@@ -13,6 +13,7 @@ public class Model implements ModelController {
     public Model(int n, int m, View view) {
         this.n = n;
         this.m = m;
+        this.view = view;
         this.world = new Palette[n][m];
         for (int i = 0; i < n; i++) {
             for (int j = 0; j < m - 1; j++) {
