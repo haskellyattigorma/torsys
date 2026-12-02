@@ -105,7 +105,7 @@ public class RendererPrime extends Application implements View {
             }
         }
 
-        gc.fillText("score: " + score, 0, 0);
+        gc.fillText("score: " + score, scale, scale + 20);
     }
 
     public static void main(String[] args) {
