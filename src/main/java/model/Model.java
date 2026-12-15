@@ -78,15 +78,15 @@ public class Model implements ModelController {
             }
 
             if (full) {
+                int width = m - 2;
                 for (int k = i; k > 1; k--) {
-                    world[k] = world[k - 1].clone();
+                    System.arraycopy(world[k - 1], 1, world[k], 1, width);
                 }
 
-                world[1] = new Palette[m];
-
-                for (int j = 0; j < m; j++) {
+                for (int j = 1; j < m - 1; j++) {
                     world[1][j] = Palette.VOID;
                 }
+                score += width;
 
                 break;
             }

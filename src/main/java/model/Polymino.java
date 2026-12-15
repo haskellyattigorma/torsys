@@ -15,13 +15,13 @@ class Polymino {
             {Palette.BLOCK1, Palette.BLOCK1}
         }),
         new Polymino(0, 0, 3, new Palette[][]{
+            {Palette.VOID, Palette.VOID, Palette.VOID},
             {Palette.BLOCK2, Palette.BLOCK2, Palette.BLOCK2},
-            {Palette.VOID, Palette.BLOCK2, Palette.VOID},
-            {Palette.VOID, Palette.VOID, Palette.VOID}
+            {Palette.VOID, Palette.BLOCK2, Palette.VOID}
         }),
         new Polymino(0, 0, 3, new Palette[][]{
-            {Palette.BLOCK3, Palette.BLOCK3, Palette.BLOCK3},
             {Palette.VOID, Palette.VOID, Palette.VOID},
+            {Palette.BLOCK3, Palette.BLOCK3, Palette.BLOCK3},
             {Palette.VOID, Palette.VOID, Palette.VOID}
         }),
         new Polymino(0, 0, 3, new Palette[][]{
