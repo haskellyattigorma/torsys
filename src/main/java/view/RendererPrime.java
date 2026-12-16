@@ -12,31 +12,25 @@ import javafx.stage.Stage;
 import model.Direction;
 import model.Model;
 
-public class RendererPrime extends Application implements View {
+public class RendererPrime implements View {
 
     final private double resolutionX = 600, resolutionY = 700 * 2 - 300;
     final private double scale = 50;
 
-
+    private Stage stage;
     private Canvas canvas;
     private GraphicsContext gc;
 
     private Consumer<Direction> onDirectionInput;
     private Runnable onPauseInput;
 
-    @Override
-    public void start(Stage primaryStage) throws Exception {
+    public RendererPrime(Stage primaryStage) {
+        this.stage = primaryStage;
 
         var root = new Group(); // new Pane();
 
-        canvas = new Canvas(resolutionX, resolutionY);
-        gc = canvas.getGraphicsContext2D();
-
-        render(new Palette[][]{
-                {Palette.BLOCK2, Palette.BLOCK2, Palette.BLOCK2},
-                {Palette.VOID,   Palette.BLOCK2, Palette.VOID},
-                {Palette.VOID,   Palette.VOID,   Palette.VOID}},
-                67);
+        this.canvas = new Canvas(resolutionX, resolutionY);
+        this.gc = canvas.getGraphicsContext2D();
 
         root.getChildren().add(canvas);
 
@@ -56,26 +50,26 @@ public class RendererPrime extends Application implements View {
             }
         });
 
-        Model model = new Model(22, 12, this);
-        Controller controller = new Controller(model);
-
-        onDirectionInput = controller::handleInput;
-        onPauseInput = controller::togglePause;
-
         primaryStage.setTitle("torsys");
         primaryStage.setScene(scene);
-        primaryStage.show();
-
-        // без утечек
-        primaryStage.setOnCloseRequest(event -> controller.close());
-
-        controller.start();
     }
 
     private void ncDirection(Direction direction) {
         if (onDirectionInput != null) {
             onDirectionInput.accept(direction);
         }
+    }
+
+    public void setOnDirectionInput(Consumer<Direction> onDirectionInput) {
+        this.onDirectionInput = onDirectionInput;
+    }
+
+    public void setOnPauseInput(Runnable onPauseInput) {
+        this.onPauseInput = onPauseInput;
+    }
+
+    public void show() {
+        stage.show();
     }
 
     @Override
@@ -106,9 +100,5 @@ public class RendererPrime extends Application implements View {
         }
 
         gc.fillText("score: " + score, scale, scale + 20);
-    }
-
-    public static void main(String[] args) {
-        launch(args);
     }
 }
