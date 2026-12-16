@@ -10,13 +10,9 @@ import javafx.stage.Stage;
 import model.Direction;
 
 public class RendererPrime implements View {
-
-    final private double resolutionX = 600, resolutionY = 700 * 2 - 300;
-    final private double scale = 50;
-
-    private Stage stage;
-    private Canvas canvas;
-    private GraphicsContext gc;
+    private final Stage stage;
+    private final Canvas canvas;
+    private final GraphicsContext gc;
 
     private Consumer<Direction> onDirectionInput;
     private Runnable onPauseInput;
@@ -24,21 +20,20 @@ public class RendererPrime implements View {
     public RendererPrime(Stage primaryStage) {
         this.stage = primaryStage;
 
-        var root = new Group(); // new Pane();!
-
-        this.canvas = new Canvas(resolutionX, resolutionY);
+        this.canvas = new Canvas();
         this.gc = canvas.getGraphicsContext2D();
 
+        var root = new Group();
         root.getChildren().add(canvas);
 
-        var scene = new Scene(root, resolutionX, resolutionY, Color.WHITESMOKE);
+        var scene = new Scene(root);
 
         scene.setOnKeyPressed(event -> {
             switch (event.getCode()) {
-                case LEFT, A    ->      ncDirection(Direction.LEFT);
-                case UP, W      ->      ncDirection(Direction.UP);
+                case UP,    W   ->      ncDirection(Direction.UP);
+                case DOWN,  S   ->      ncDirection(Direction.DOWN);
+                case LEFT,  A   ->      ncDirection(Direction.LEFT);
                 case RIGHT, D   ->      ncDirection(Direction.RIGHT);
-                case DOWN, S    ->      ncDirection(Direction.DOWN);
                 case ENTER      ->      ncDirection(Direction.ROTATE);
                 case ESCAPE     -> {
                     if (onPauseInput != null) onPauseInput.run();
@@ -47,8 +42,10 @@ public class RendererPrime implements View {
             }
         });
 
-        primaryStage.setTitle("torsys");
         primaryStage.setScene(scene);
+
+        primaryStage.setTitle("torsys");
+        primaryStage.setResizable(false);
     }
 
     private void ncDirection(Direction direction) {
@@ -71,31 +68,46 @@ public class RendererPrime implements View {
 
     @Override
     public void render(Palette[][] grid, int score) {
-        int w = grid.length;
-        int h = grid[0].length;
+        double scale = 50;
+        double blockPadding = 0.1;
 
-        gc.clearRect(0, 0, canvas.getWidth(), canvas.getHeight());
+        int h = grid.length;
+        int w = grid[0].length;
+
+        // account for     vvv window deco
+        stage.setHeight((h + 1) * scale);
+        stage.setWidth(w * scale);
+
+        canvas.setHeight(stage.getHeight());
+        canvas.setWidth(stage.getWidth());
+
+        gc.setFill(new Color(1, 1, 1, 0.67));
+        gc.fillRect(0, 0, canvas.getWidth(), canvas.getHeight());
 
         for (int x = 0; x < w; x++) {
             for (int y = 0; y < h; y++) {
-                //FIXME the x and y sitatuion
-                gc.setFill(switch (grid[x][y]) {
+                gc.setFill(switch (grid[y][x]) {
                     case VOID    -> Color.TRANSPARENT;
-                    case SPECIAL -> Color.MAGENTA;
+                    case SPECIAL -> Color.DARKSLATEGRAY;
 
                     case BLOCK1  -> Color.INDIANRED;
                     case BLOCK2  -> Color.CORAL;
                     case BLOCK3  -> Color.YELLOWGREEN;
-                    case BLOCK4  -> Color.DARKSEAGREEN;
-                    case BLOCK5  -> Color.ALICEBLUE;
-                    case BLOCK6  -> Color.INDIGO;
-                    case BLOCK7  -> Color.DARKVIOLET;
+                    case BLOCK4  -> Color.INDIGO;
+
+                    default      -> Color.MAGENTA;
                 });
 
-                gc.fillRect((y + 0.1) * scale, (x + 0.1) * scale, 0.8 * scale, 0.8 * scale);
+                gc.fillRect(
+                        (x + blockPadding / 2) * scale,
+                        (y + blockPadding / 2) * scale,
+                        (1 - blockPadding) * scale,
+                        (1 - blockPadding) * scale
+                );
             }
         }
 
-        gc.fillText("score: " + score, scale, scale + 20);
+        gc.setFont(Font.font(33.5));
+        gc.fillText("score: " + score, scale, 1.67 * scale);
     }
 }
