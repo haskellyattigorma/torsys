@@ -1,8 +1,6 @@
 package view;
 
-import controller.Controller;
 import java.util.function.Consumer;
-import javafx.application.Application;
 import javafx.scene.Group;
 import javafx.scene.Scene;
 import javafx.scene.canvas.Canvas;
@@ -10,7 +8,6 @@ import javafx.scene.canvas.GraphicsContext;
 import javafx.scene.paint.Color;
 import javafx.stage.Stage;
 import model.Direction;
-import model.Model;
 
 public class RendererPrime implements View {
 
@@ -27,7 +24,7 @@ public class RendererPrime implements View {
     public RendererPrime(Stage primaryStage) {
         this.stage = primaryStage;
 
-        var root = new Group(); // new Pane();
+        var root = new Group(); // new Pane();!
 
         this.canvas = new Canvas(resolutionX, resolutionY);
         this.gc = canvas.getGraphicsContext2D();
