@@ -9,7 +9,7 @@ public class Main {
         Platform.startup(() -> {
             Stage primaryStage = new Stage();
             RendererPrime view = new RendererPrime(primaryStage);
-            Model model = new Model(19, 12, view);
+            Model model = new Model(18, 12, view);
             Controller controller = new Controller(model);
 
             view.setOnDirectionInput(controller::handleInput);
